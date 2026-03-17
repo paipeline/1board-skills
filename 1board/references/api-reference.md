@@ -163,6 +163,23 @@ Even if issue creation APIs exist, a higher-level runtime may still require:
 
 Do not collapse these steps unless the current workflow explicitly allows it.
 
+### Agent/runtime-created mutations must carry the run id header
+
+When an agent runtime calls 1board APIs on behalf of an active run, include:
+
+`X-1board-Run-Id: $ONEBOARD_RUN_ID`
+
+This matters because the server uses the run id to recover execution context,
+including current chat/project scope. Without it, requests may be treated like
+generic board mutations and lose project-scoped fallback behavior.
+
+In practice:
+
+- if you are creating issues from an approved CEO/project chat flow, include the
+  current run id header on every API call
+- do not assume `ONEBOARD_RUN_ID` existing in env is enough by itself
+- the header is what lets the server associate the mutation with the active run
+
 ---
 
 ## Worked Example: IC Heartbeat
